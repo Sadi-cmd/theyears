@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="vellum" data-font="serif">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Years We Chose to Stay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #F7F3EB;
+      --bg-secondary: #EFE9DD;
+      --bg-elevated: rgba(247, 243, 235, 0.92);
+      --text-primary: #1F1C18;
+      --text-secondary: #5C554B;
+      --text-muted: #8A8175;
+      --accent: #8C4A32;
+      --accent-soft: rgba(140, 74, 50, 0.12);
+      --border: rgba(31, 28, 24, 0.12);
+      --shadow: 0 12px 36px rgba(31, 28, 24, 0.08);
+      --selection-bg: rgba(140, 74, 50, 0.22);
+      --font-body: 'Lora', Georgia, serif;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --body-size: 18.5px;
+      --body-leading: 1.9;
+      --measure: 65ch;
+    }
+
+    [data-theme="dusk"] {
+      --bg-primary: #E8E6E1;
+      --bg-secondary: #DCD9D2;
+      --bg-elevated: rgba(232, 230, 225, 0.92);
+      --text-primary: #20242A;
+      --text-secondary: #4E5561;
+      --text-muted: #7A828F;
+      --accent: #445E78;
+      --accent-soft: rgba(68, 94, 120, 0.12);
+      --border: rgba(32, 36, 42, 0.12);
+      --shadow: 0 12px 36px rgba(32, 36, 42, 0.09);
+      --selection-bg: rgba(68, 94, 120, 0.22);
+    }
+
+    [data-theme="midnight"] {
+      --bg-primary: #141312;
+      --bg-secondary: #1D1B19;
+      --bg-elevated: rgba(20, 19, 18, 0.92);
+      --text-primary: #E6E0D6;
+      --text-secondary: #A69E92;
+      --text-muted: #756E64;
+      --accent: #C78E5C;
+      --accent-soft: rgba(199, 142, 92, 0.15);
+      --border: rgba(230, 224, 214, 0.12);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      --selection-bg: rgba(199, 142, 92, 0.28);
+    }
+
+    [data-font="sans"] {
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --body-size: 17px;
+      --body-leading: 1.85;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.45s ease, color 0.45s ease;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: var(--body-leading);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--selection-bg);
+      color: var(--text-primary);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.035;
+      background-image: radial-gradient(var(--text-primary) 0.6px, transparent 0.6px);
+      background-size: 18px 18px;
+    }
+
+    #weather-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.72;
+      transition: opacity 0.6s ease;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: transparent;
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease-out;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.75rem;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.35s ease, background-color 0.45s ease;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .book-mini-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .part-indicator {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-left: 0.85rem;
+      border-left: 1px solid var(--border);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.42rem 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover,
+    .icon-btn.active {
+      color: var(--text-primary);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .badge-count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 0.05rem 0.42rem;
+      border-radius: 999px;
+    }
+
+    .cover {
+      position: relative;
+      z-index: 5;
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6.5rem 1.5rem 4rem;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .cover-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 6vw, 4.6rem);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.35rem;
+      color: var(--text-primary);
+    }
+
+    .cover-epigraph {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.32rem;
+      color: var(--text-secondary);
+      max-width: 46ch;
+      margin: 0 auto 2.5rem;
+      line-height: 1.6;
+    }
+
+    .cover-meta {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .cover-divider {
+      width: 48px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.6;
+      margin: 0 auto 2.5rem;
+    }
+
+    .part-toc {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      max-width: 520px;
+      margin: 0 auto 2.75rem;
+    }
+
+    .toc-pill {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      width: 2.5rem;
+      height: 2.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      transition: all 0.25s ease;
+    }
+
+    .toc-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .begin-btn {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-decoration: none;
+      padding: 0.85rem 2rem;
+      border: 1px solid var(--text-primary);
+      border-radius: 999px;
+      transition: all 0.25s ease;
+    }
+
+    .begin-btn:hover {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+    }
+
+    .manuscript {
+      position: relative;
+      z-index: 5;
+      max-width: var(--measure);
+      margin: 0 auto;
+      padding: 2rem 1.5rem 9rem;
+    }
+
+    .chapter {
+      padding-top: 5.5rem;
+      margin-bottom: 5.5rem;
+      opacity: 0.96;
+    }
+
+    .chapter-numeral {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 2.75rem;
+      position: relative;
+    }
+
+    .chapter-numeral::after {
+      content: "";
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--border);
+      margin: 1rem auto 0;
+    }
+
+    .chapter p {
+      margin-bottom: 1.55em;
+      text-align: left;
+      hyphens: auto;
+    }
+
+    .chapter p:first-of-type::first-letter {
+      font-family: var(--font-display);
+      font-size: 3.65rem;
+      float: left;
+      line-height: 0.84;
+      padding-right: 0.65rem;
+      padding-top: 0.18rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .ending-mark {
+      text-align: center;
+      padding: 4rem 1rem 3rem;
+      border-top: 1px solid var(--border);
+      margin-top: 4rem;
+    }
+
+    .ending-mark p {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.15rem;
+    }
+
+    .ending-date {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .selection-popover {
+      position: fixed;
+      z-index: 90;
+      display: none;
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transform: translate(-50%, -100%);
+      transition: opacity 0.15s ease;
+    }
+
+    .selection-popover::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: var(--text-primary) transparent transparent transparent;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(3px);
+      z-index: 110;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+      opacity: 1;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 92vw);
+      background: var(--bg-primary);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 120;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 1.75rem;
+      overflow-y: auto;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 500;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .control-group {
+      margin-bottom: 1.65rem;
+    }
+
+    .control-label {
+      display: block;
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .segmented-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .seg-btn {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      padding: 0.6rem 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .keepsake-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.15rem;
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+    }
+
+    .keepsake-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .keepsake-tag {
+      font-family: var(--font-ui);
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .keepsake-heading {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .keepsake-detail {
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .keepsake-back {
+      display: none;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .keepsake-card.flipped .keepsake-back {
+      display: block;
+    }
+
+    .note-form {
+      display: none;
+      background: var(--bg-secondary);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .note-form.active {
+      display: block;
+    }
+
+    .note-quote-preview {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      border-left: 2px solid var(--accent);
+      padding-left: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 82px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.65rem;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      resize: vertical;
+      margin-bottom: 0.65rem;
+    }
+
+    .note-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .note-item-quote {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      border-left: 2px solid var(--accent);
+      padding-left: 0.65rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .note-item-body {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin-bottom: 0.55rem;
+    }
+
+    .note-item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .delete-note-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+    }
+
+    .soundtrack-dock {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 80;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      max-width: calc(100vw - 2.5rem);
+      transition: all 0.3s ease;
+    }
+
+    .play-circle {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .play-circle:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .track-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 145px;
+    }
+
+    .track-title {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 195px;
+    }
+
+    .track-sub {
+      font-family: var(--font-ui);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+
+    .sound-select {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.32rem 0.5rem;
+      cursor: pointer;
+    }
+
+    .volume-slider {
+      width: 64px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .file-upload-label {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.55rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .file-upload-label:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 0.75rem 1rem;
+      }
+      .part-indicator {
+        display: none;
+      }
+      .soundtrack-dock {
+        left: 1rem;
+        right: 1rem;
+        bottom: 0.85rem;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+      }
+      .volume-slider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  <canvas id="weather-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="#top" class="book-mini-title">The Years We Chose to Stay</a>
+      <span class="part-indicator" id="active-part-label">Part I of IX</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="open-keepsakes-btn" title="Tactile Keepsakes">Keepsakes</button>
+      <button class="icon-btn" id="open-notes-btn" title="Margin Notes">Notes <span class="badge-count" id="notes-count">0</span></button>
+      <button class="icon-btn" id="open-settings-btn" title="Reading & Atmosphere">Atmosphere</button>
+    </div>
+  </header>
+
+  <section class="cover" id="top">
+    <h1 class="cover-title">The Years We Chose to Stay</h1>
+    <p class="cover-epigraph">For every train we let pull away from the platform, and the quiet morning we finally decided not to leave.</p>
+    <div class="cover-meta">
+      <span>Seoul</span>
+      <span>&bull;</span>
+      <span>Nine Parts</span>
+      <span>&bull;</span>
+      <span id="reading-time-label">20 Min Read</span>
+    </div>
+    <div class="cover-divider"></div>
+    <nav class="part-toc" aria-label="Parts">
+      <a href="#part-1" class="toc-pill">I</a>
+      <a href="#part-2" class="toc-pill">II</a>
+      <a href="#part-3" class="toc-pill">III</a>
+      <a href="#part-4" class="toc-pill">IV</a>
+      <a href="#part-5" class="toc-pill">V</a>
+      <a href="#part-6" class="toc-pill">VI</a>
+      <a href="#part-7" class="toc-pill">VII</a>
+      <a href="#part-8" class="toc-pill">VIII</a>
+      <a href="#part-9" class="toc-pill">IX</a>
+    </nav>
+    <a href="#part-1" class="begin-btn">Begin Reading</a>
+  </section>
+
+  <main class="manuscript" id="manuscript">
+    <article class="chapter" id="part-1" data-part="I" data-weather="rain">
+      <h2 class="chapter-numeral">I</h2>
+      <p>The final boarding call for Gate 24 sounded twice across the concourse before Winter reached the glass partition overlooking the tarmac. Outside, a cold November rain slanted across the runway lights of Incheon, turning the concrete into a dark mirror streaked with amber and white. Winter gripped the retractable handle of her carry-on until her knuckles turned pale, while the paper boarding pass tucked inside her wool coat pocket softened at the corners from the heat of her palm.</p>
+      <p>Winter had spent six months arranging every detail of this departure. There was a furnished studio waiting for her near the river in another time zone, a signed fellowship contract folded neatly inside her leather portfolio, and a tidy explanation she had rehearsed for anyone who asked why she was leaving Seoul at the end of autumn. Distance, Winter had told herself, was simply a cleaner form of honesty. If you stepped away before the winter settled in, you never had to watch something fragile freeze.</p>
+      <p>At the podium, the gate agent checked her watch and reached for the microphone to make the final announcement. Winter stood three paces behind the blue carpeted boundary line. Through the wide terminal window, Winter could see the jet bridge connected to the fuselage, steady and sealed against the wind. One step forward meant her phone would go into airplane mode, the city behind her would shrink into a grid of wet rooftops, and the silence between us would become permanent by default.</p>
+      <p>Instead, Winter looked down at the boarding pass in her hand, felt the sudden, unmistakable weight of everything she was leaving unfinished, and stepped out of the queue. When the gate agent looked up in mild surprise, Winter offered a quiet apology, turned her suitcase back toward the main concourse, and walked against the tide of departing travelers until the sliding doors opened onto the damp night air of the express train platform.</p>
+    </article>
+
+    <article class="chapter" id="part-2" data-part="II" data-weather="rain">
+      <h2 class="chapter-numeral">II</h2>
+      <p>Two weeks after the night she did not get on the plane, I found Winter standing in the narrow poetry aisle of a secondhand bookstore behind Gyeongbokgung. Neither of us had sent a message since October. I had assumed Winter was already three thousand miles away, unpacking boxes beside unfamiliar windows, and I had come into the shop only to escape an afternoon drizzle that smelled of wet stone and roasted chestnuts.</p>
+      <p>The shop was warm, lit by low brass lamps that cast pools of honeyed light across floor-to-ceiling cedar shelves. I reached toward the middle rack for a slim, clothbound collection of translated essays just as another hand brushed the spine from the opposite side. When I looked up through the gap between the books, Winter was standing there in a dark wool coat, her hair damp at the ends, a faint trace of surprise softening the composure Winter usually wore like armor.</p>
+      <p>For a long moment, neither of us moved. The rain tapped steadily against the high transom window above the counter, and the old wooden floorboards creaked softly as the shopkeeper turned a page near the register. Winter let her fingers linger on the edge of the cloth cover before drawing her hand back, as if testing whether I was really standing in front of her.</p>
+      <p>I thought you were gone, I said, my voice dropping instinctively to match the hush of the room. Winter looked down at the book between us, then back up to meet my eyes. I made it all the way to the gate, Winter answered quietly, and realized I was tired of running from the only place I ever wanted to come home to.</p>
+    </article>
+
+    <article class="chapter" id="part-3" data-part="III" data-weather="snow">
+      <h2 class="chapter-numeral">III</h2>
+      <p>We walked out of the bookstore into the winding alleys of Seochon as the rain thinned into a fine, silver mist. The neighborhood seemed to hold its breath at dusk, low tiled roofs curving above narrow stone lanes where small bakeries and print studios were beginning to switch on their evening lamps. Neither of us suggested a destination; Winter and I simply fell into the familiar cadence we had kept years earlier, matching stride for stride without needing to look.</p>
+      <p>At the corner of a quiet courtyard, we ducked beneath the wooden eaves of a small teahouse and took a table near the window. The owner brought two stoneware cups of roasted barley tea, steam rising in thin ribbons between us. Winter wrapped both hands around her cup, watching the condensation gather on the inside of the glass pane as the first early flakes of December snow drifted down into the alley.</p>
+      <p>We did not try to solve the past in a single evening. Instead, we spoke carefully around the edges of the years we had missed, trading small, ordinary truths like stones laid across a stream. Winter told me about the fellowship she had declined the morning after she left the airport, and about the quiet relief of unpacking her suitcase back into her own closet. I told Winter how often I had walked past the corner of this street wondering whether memory was the only thing keeping the city familiar.</p>
+      <p>When we stepped back outside an hour later, a thin veil of snow had settled along the top of the palace wall. Winter paused beneath the streetlamp, her breath turning pale in the cold air, and looked at me with a steadiness that made the intervening years feel suddenly porous. If you are free on Thursday, Winter said softly, I would like to walk this way again.</p>
+    </article>
+
+    <article class="chapter" id="part-4" data-part="IV" data-weather="snow">
+      <h2 class="chapter-numeral">IV</h2>
+      <p>Thursday became every week, and by mid-winter we had claimed the southbound platform of Gyeongbokgung Station as our unofficial meeting point after work. Down beneath the street, the air smelled faintly of warm concrete, static, and wool coats drying after the evening chill. Fluorescent tubes hummed along the vaulted ceiling while digital boards counted down the arrival of the orange-striped Line 3 trains.</p>
+      <p>One night in January, we missed the express by ten seconds and stood side by side near the glass screen doors as the red taillights disappeared into the tunnel. Most of the late commuters had already cleared out, leaving the long curved platform nearly empty. Winter leaned her shoulder lightly against the steel pillar, her scarf tucked high against her chin, watching the dark tracks reflect the station lights.</p>
+      <p>We used to stand right here after evening lectures, Winter said, glancing toward the stairwell at the far end of the concourse. You always carried two transit cards because you kept losing one in your coat lining, and you never once let me take the earlier train alone. I smiled at the memory, remembering how desperate I had been back then to stretch a ten-minute walk into an hour just to keep Winter near.</p>
+      <p>When the next train finally glided into the station, braking with a low metallic sigh, neither of us hurried toward the doors. Winter slipped her fingers into the pocket of my coat, resting her hand over mine against the warmth of the wool, and stepped inside beside me as if we had never stopped riding the same line home.</p>
+    </article>
+
+    <article class="chapter" id="part-5" data-part="V" data-weather="snow">
+      <h2 class="chapter-numeral">V</h2>
+      <p>On a bright, freezing Saturday in February, Winter led me up a narrow concrete staircase in Euljiro to an independent record shop tucked above a printing workshop. Inside, the room was packed wall to wall with wooden crates of vinyl, vintage amplifiers, and potted ferns catching the winter sun through west-facing windows. A turntable behind the counter spun an unhurried instrumental track, the needle casting a warm, faint crackle into the air.</p>
+      <p>Winter moved slowly down the center aisle, fingertips grazing the cardboard dividers with practiced ease. Winter pulled a worn sleeve from the indie rock section, examined the back cover, and held it out toward me with a small, knowing smile. It was the album we had played on repeat during our last summer together, the one whose final track had stayed lodged in my head every time it rained.</p>
+      <p>We carried the record over to the listening station by the window and shared a pair of cushioned headphones, standing close enough that her temple brushed my cheekbone. As the opening chords swelled through the earcups, the noise of the street below vanished entirely. Winter closed her eyes for a fraction of a second, her shoulders dropping as the melody unfolded, unhurried and familiar.</p>
+      <p>When the song faded into the quiet hiss of the run-out groove, Winter took the headphones off and set them gently on the wooden counter. Some songs do not age, Winter murmured, looking out over the slate rooftops of Euljiro. They just wait until you are ready to hear them without flinching.</p>
+    </article>
+
+    <article class="chapter" id="part-6" data-part="VI" data-weather="rain">
+      <h2 class="chapter-numeral">VI</h2>
+      <p>A late-winter downpour caught us three blocks from Winter's apartment in early March, turning the sidewalks into sheets of silver water before we could reach the awning of her building. By the time we stepped out of the elevator on the seventh floor, our shoulders were soaked through and we were both laughing quietly at the futility of our small folding umbrella.</p>
+      <p>Inside, the apartment felt calm and uncluttered: low oak bookshelves, a linen sofa facing tall windows, and a ceramic lamp casting a soft amber glow across the floorboards. Winter handed me a dry towel and an oversized cotton sweater from her closet, then disappeared into the kitchen to put the kettle on while rain drummed steadily against the glass.</p>
+      <p>Later, sitting on the rug with our backs against the sofa and two mugs of chamomile cooling on the low table, the last remaining distance between us finally gave way. Winter traced the rim of her mug with her thumb, her voice quiet and unguarded in the dim light. Winter confessed that for years she had mistaken self-reliance for safety, believing that if she never asked anyone to stay, she could never be hurt when they left.</p>
+      <p>I reached across the space between us and brushed a damp strand of hair behind her ear, feeling the steady warmth of her cheek against my palm. You do not have to carry everything by yourself anymore, I told her. Winter leaned into my hand, exhaling a long, trembling breath she seemed to have held since November, and stayed right where she was.</p>
+    </article>
+
+    <article class="chapter" id="part-7" data-part="VII" data-weather="clear">
+      <h2 class="chapter-numeral">VII</h2>
+      <p>After that night, belonging stopped feeling like a fragile truce and began to look like an ordinary life. Without any grand announcement, a second toothbrush appeared beside hers in the ceramic cup on the bathroom counter, and my spare keys found a permanent hook just inside the front door.</p>
+      <p>We learned the quiet choreography of shared mornings. Winter woke twenty minutes earlier than I did, padding across the kitchen in wool socks to grind coffee beans while pale morning light filtered through the sheer curtains. I would find Winter leaning against the counter in an oversized shirt, reading overnight messages on her phone with one hand while sliding a warm mug across the wood toward me with the other.</p>
+      <p>Even the smallest routines carried a quiet sense of permanence. Grocery runs to the neighborhood market before dusk, folding warm laundry on the sofa while an old film played with the volume turned low, arguing softly over whose turn it was to wash the rice pot. None of it was dramatic, yet every detail felt hard-won and luminous.</p>
+      <p>One evening, watching Winter sketch notes in the margin of a manuscript at the dining table, I realized how completely the fear of sudden endings had left the room. Love, I was learning, was not built out of grand gestures at airport gates; it was built out of a thousand unremarkable hours chosen willingly, one after another.</p>
+    </article>
+
+    <article class="chapter" id="part-8" data-part="VIII" data-weather="clear">
+      <h2 class="chapter-numeral">VIII</h2>
+      <p>Spring brought heavier deadlines for both of us, testing whether our new steadiness could hold under the weight of real work. Winter was preparing a major editorial collection on a tight schedule, spending late evenings surrounded by page proofs and marked-up drafts, while my own projects demanded long days across the city.</p>
+      <p>Yet instead of pulling us apart as pressure once had, the busy weeks revealed how naturally we had learned to anchor each other. On nights when Winter worked past midnight, I would set a plate of sliced apples and a glass of water beside her lamp without interrupting her concentration, then sit quietly on the sofa reading until Winter finally capped her pen.</p>
+      <p>On the mornings when I had to leave before dawn, I would wake to find my coat already laid out over the chair by the door and a small thermos of hot coffee waiting on the entry table. Neither of us kept score of these quiet mercies; they moved back and forth between us like breath.</p>
+      <p>Late one Friday, after sending off the final proof of her manuscript, Winter collapsed back against the pillows with a tired, triumphant smile and pulled me down beside her. We made it through the hard week, Winter whispered against my collarbone, and for the first time, I did not once wish I were anywhere else.</p>
+    </article>
+
+    <article class="chapter" id="part-9" data-part="IX" data-weather="petals">
+      <h2 class="chapter-numeral">IX</h2>
+      <p>On March 20th, the air over Seoul turned mild enough to walk without scarves for the first time all year. Late afternoon sunlight slanted gold across the stone wall path near Deoksugung, warming the pale pink buds that had begun to open along the dark branches overhead. A light breeze lifted stray petals into the air, carrying them down onto the paving stones like confetti from a quiet celebration.</p>
+      <p>Winter walked beside me with her fingers laced cleanly through mine, wearing a light cream trench coat that caught the spring wind. We stopped near the bend in the wall where the city noise softened to a distant hum, looking out toward the line of trees framing the avenue. Winter reached into her coat pocket and pulled out a small, worn paper rectangle, holding it up between us in the sunlight.</p>
+      <p>It was the unused boarding pass from November, its ink slightly faded along the crease where Winter had folded it four months ago. Before I could say a word, Winter tucked it neatly inside the small leather notebook she carried everywhere, pressing the cover closed with a calm, unmistakable finality.</p>
+      <p>Four months ago I thought leaving was the only way to protect what mattered, Winter said, turning to face me fully as pale petals drifted past her shoulder. Now I know the truth. Staying is the real courage, and every year from here on out, Winter promised softly, I choose to stay with you. I drew Winter close in the warm March light, knowing that wherever the road led next, we would walk it together.</p>
+    </article>
+
+    <footer class="ending-mark">
+      <p>The Years We Chose to Stay</p>
+      <div class="ending-date">Seoul &bull; March 20th</div>
+    </footer>
+  </main>
+
+  <button class="selection-popover" id="selection-popover" type="button">+ Add Margin Note</button>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <aside class="drawer" id="settings-drawer" aria-label="Reading & Atmosphere">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Reading &amp; Atmosphere</h3>
+      <button class="close-btn" data-close-drawer>&times;</button>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Paper &amp; Ink Theme</span>
+      <div class="segmented-row">
+        <button class="seg-btn active" data-set-theme="vellum">Warm Vellum</button>
+        <button class="seg-btn" data-set-theme="dusk">Seochon Dusk</button>
+        <button class="seg-btn" data-set-theme="midnight">Midnight Press</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Typography</span>
+      <div class="segmented-row" style="grid-template-columns: repeat(2, 1fr);">
+        <button class="seg-btn active" data-set-font="serif">Literary Serif</button>
+        <button class="seg-btn" data-set-font="sans">Clean Humanist</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Type Scale</span>
+      <div class="segmented-row" style="grid-template-columns: repeat(4, 1fr);">
+        <button class="seg-btn" data-set-size="16.5px">S</button>
+        <button class="seg-btn active" data-set-size="18.5px">M</button>
+        <button class="seg-btn" data-set-size="20.5px">L</button>
+        <button class="seg-btn" data-set-size="22.5px">XL</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Seasonal Particle Atmosphere</span>
+      <div class="segmented-row" style="grid-template-columns: repeat(2, 1fr);">
+        <button class="seg-btn active" data-set-weather="auto">Auto by Part</button>
+        <button class="seg-btn" data-set-weather="rain">Seoul Rain</button>
+        <button class="seg-btn" data-set-weather="snow">First Snow</button>
+        <button class="seg-btn" data-set-weather="petals">March 20th Petals</button>
+        <button class="seg-btn" data-set-weather="clear" style="grid-column: span 2;">Clear Paper (Off)</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="keepsakes-drawer" aria-label="Tactile Keepsakes">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Tactile Keepsakes</h3>
+      <button class="close-btn" data-close-drawer>&times;</button>
+    </div>
+    <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+      Artifacts preserved from the nine parts. Select any keepsake to turn it over and read its inscription.
+    </p>
+
+    <div class="keepsake-card" onclick="this.classList.toggle('flipped')">
+      <div class="keepsake-tag"><span>Artifact 01 &bull; Part I</span><span>Tap to flip</span></div>
+      <div class="keepsake-heading">Unboarded Gate 24 Pass</div>
+      <div class="keepsake-detail">
+        Incheon International Airport (ICN) &bull; November<br>
+        Seat 14A &bull; Status: Unboarded at Threshold
+      </div>
+      <div class="keepsake-back">
+        "Folded along the center crease at 21:40, carried back onto the Airport Railroad toward Seoul."
+      </div>
+    </div>
+
+    <div class="keepsake-card" onclick="this.classList.toggle('flipped')">
+      <div class="keepsake-tag"><span>Artifact 02 &bull; Part II &amp; III</span><span>Tap to flip</span></div>
+      <div class="keepsake-heading">Seochon Bookstore Slip</div>
+      <div class="keepsake-detail">
+        Secondhand Poetry &amp; Essays &bull; Gyeongbokgung Rear Lane<br>
+        Two cups of roasted barley tea, paid in cash.
+      </div>
+      <div class="keepsake-back">
+        "Written in pencil on the back: Thursday at six, same street corner."
+      </div>
+    </div>
+
+    <div class="keepsake-card" onclick="this.classList.toggle('flipped')">
+      <div class="keepsake-tag"><span>Artifact 03 &bull; Part IV &amp; V</span><span>Tap to flip</span></div>
+      <div class="keepsake-heading">Line 3 T-Money &amp; Vinyl Sleeve</div>
+      <div class="keepsake-detail">
+        Gyeongbokgung Station Southbound &bull; Euljiro 3rd Floor Record Shop<br>
+        33 RPM LP, worn cardboard jacket.
+      </div>
+      <div class="keepsake-back">
+        "Some songs do not age; they just wait until you are ready to hear them without flinching."
+      </div>
+    </div>
+
+    <div class="keepsake-card" onclick="this.classList.toggle('flipped')">
+      <div class="keepsake-tag"><span>Artifact 04 &bull; Part IX</span><span>Tap to flip</span></div>
+      <div class="keepsake-heading">March 20th Note</div>
+      <div class="keepsake-detail">
+        Deoksugung Stone Wall Path &bull; Early Spring<br>
+        Tucked inside Winter's leather notebook.
+      </div>
+      <div class="keepsake-back">
+        "Staying is the real courage, and every year from here on out, I choose to stay with you."
+      </div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="notes-drawer" aria-label="Margin Notes">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Marginalia</h3>
+      <div style="display:flex; gap:0.45rem; align-items:center;">
+        <button class="icon-btn" id="export-notes-btn" type="button" title="Export Margin Notes">Export</button>
+        <button class="close-btn" data-close-drawer>&times;</button>
+      </div>
+    </div>
+    <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 1rem;">
+      Highlight any line in the story to attach a personal margin note. Notes stay saved in your browser.
+    </p>
+
+    <div class="note-form" id="note-form">
+      <div class="note-quote-preview" id="note-quote-preview"></div>
+      <textarea class="note-textarea" id="note-textarea" placeholder="Write your reflection in the margin..."></textarea>
+      <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+        <button class="icon-btn" id="cancel-note-btn" type="button">Cancel</button>
+        <button class="icon-btn active" id="save-note-btn" type="button">Save Note</button>
+      </div>
+    </div>
+
+    <div id="notes-list"></div>
+  </aside>
+
+  <div class="soundtrack-dock" aria-label="Reading Soundtrack">
+    <button class="play-circle" id="audio-toggle-btn" title="Play or Pause Atmosphere">&#9654;</button>
+    <div class="track-meta">
+      <span class="track-title" id="track-title">Seoul Rain &amp; Vinyl Crackle</span>
+      <span class="track-sub" id="track-sub">Ambient Reading Soundscape</span>
+    </div>
+    <select class="sound-select" id="sound-source-select" aria-label="Soundtrack Mode">
+      <option value="rain-vinyl">Ambient Rain &amp; Vinyl</option>
+      <option value="deep-rain">Soft Seoul Rain</option>
+      <option value="about-you">The 1975: About You (Companion)</option>
+      <option value="local">Local Audio File</option>
+    </select>
+    <label class="file-upload-label" title="Load an MP3, WAV, or M4A file from your device">
+      + Audio
+      <input type="file" id="local-audio-input" accept="audio/*" hidden />
+    </label>
+    <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.02" value="0.45" aria-label="Volume" />
+    <audio id="html-audio-player" loop></audio>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+
+      const savedTheme = localStorage.getItem('tywcts_theme') || 'vellum';
+      const savedFont = localStorage.getItem('tywcts_font') || 'serif';
+      const savedSize = localStorage.getItem('tywcts_size') || '18.5px';
+      let weatherMode = localStorage.getItem('tywcts_weather') || 'auto';
+      let activeChapterWeather = 'rain';
+
+      function applyPreferences() {
+        root.setAttribute('data-theme', savedTheme);
+        root.setAttribute('data-font', savedFont);
+        root.style.setProperty('--body-size', savedSize);
+
+        document.querySelectorAll('[data-set-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setTheme === root.getAttribute('data-theme'));
+        });
+        document.querySelectorAll('[data-set-font]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setFont === root.getAttribute('data-font'));
+        });
+        document.querySelectorAll('[data-set-size]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setSize === root.style.getPropertyValue('--body-size'));
+        });
+        document.querySelectorAll('[data-set-weather]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setWeather === weatherMode);
+        });
+      }
+      applyPreferences();
+
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.setTheme;
+          root.setAttribute('data-theme', val);
+          localStorage.setItem('tywcts_theme', val);
+          applyPreferences();
+        });
+      });
+
+      document.querySelectorAll('[data-set-font]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.setFont;
+          root.setAttribute('data-font', val);
+          localStorage.setItem('tywcts_font', val);
+          applyPreferences();
+        });
+      });
+
+      document.querySelectorAll('[data-set-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.setSize;
+          root.style.setProperty('--body-size', val);
+          localStorage.setItem('tywcts_size', val);
+          applyPreferences();
+        });
+      });
+
+      document.querySelectorAll('[data-set-weather]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          weatherMode = btn.dataset.setWeather;
+          localStorage.setItem('tywcts_weather', weatherMode);
+          applyPreferences();
+          rebuildParticles();
+        });
+      });
+
+      const backdrop = document.getElementById('drawer-backdrop');
+      const drawers = document.querySelectorAll('.drawer');
+
+      function openDrawer(id) {
+        drawers.forEach(d => d.classList.remove('open'));
+        const target = document.getElementById(id);
+        if (target) {
+          target.classList.add('open');
+          backdrop.classList.add('open');
+        }
+      }
+
+      function closeAllDrawers() {
+        drawers.forEach(d => d.classList.remove('open'));
+        backdrop.classList.remove('open');
+      }
+
+      document.getElementById('open-settings-btn').addEventListener('click', () => openDrawer('settings-drawer'));
+      document.getElementById('open-keepsakes-btn').addEventListener('click', () => openDrawer('keepsakes-drawer'));
+      document.getElementById('open-notes-btn').addEventListener('click', () => openDrawer('notes-drawer'));
+      backdrop.addEventListener('click', closeAllDrawers);
+      document.querySelectorAll('[data-close-drawer]').forEach(btn => {
+        btn.addEventListener('click', closeAllDrawers);
+      });
+
+      const progressFill = document.getElementById('progress-fill');
+      const partLabel = document.getElementById('active-part-label');
+      const chapters = Array.from(document.querySelectorAll('.chapter'));
+
+      function updateScrollState() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        progressFill.style.width = pct.toFixed(1) + '%';
+
+        let current = chapters[0];
+        const marker = scrollTop + window.innerHeight * 0.35;
+        for (const ch of chapters) {
+          if (ch.offsetTop <= marker) {
+            current = ch;
+          }
+        }
+        if (current) {
+          partLabel.textContent = 'Part ' + current.dataset.part + ' of IX';
+          const nextWeather = current.dataset.weather || 'rain';
+          if (nextWeather !== activeChapterWeather) {
+            activeChapterWeather = nextWeather;
+            if (weatherMode === 'auto') {
+              rebuildParticles();
+            }
+          }
+        }
+      }
+
+      window.addEventListener('scroll', updateScrollState, { passive: true });
+      updateScrollState();
+
+      const canvas = document.getElementById('weather-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+      let particles = [];
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        rebuildParticles();
+      });
+
+      function getEffectiveWeather() {
+        return weatherMode === 'auto' ? activeChapterWeather : weatherMode;
+      }
+
+      function rebuildParticles() {
+        const type = getEffectiveWeather();
+        particles = [];
+        if (type === 'clear') return;
+
+        const count = type === 'rain' ? 65 : type === 'snow' ? 48 : 28;
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: type === 'rain' ? Math.random() * 1.1 + 0.6 : type === 'snow' ? Math.random() * 2.4 + 1.2 : Math.random() * 4.5 + 3,
+            vx: type === 'rain' ? -0.6 : (Math.random() - 0.5) * 0.65,
+            vy: type === 'rain' ? Math.random() * 4.5 + 5.5 : type === 'snow' ? Math.random() * 0.8 + 0.45 : Math.random() * 0.9 + 0.5,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.025
+          });
+        }
+      }
+
+      function renderWeather() {
+        ctx.clearRect(0, 0, width, height);
+        const type = getEffectiveWeather();
+        const theme = root.getAttribute('data-theme');
+
+        if (type !== 'clear') {
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.angle += p.spin;
+
+            if (type === 'snow' || type === 'petals') {
+              p.x += Math.sin(p.angle) * 0.35;
+            }
+
+            if (p.y > height + 12) {
+              p.y = -12;
+              p.x = Math.random() * width;
+            }
+            if (p.x < -12) p.x = width + 12;
+            if (p.x > width + 12) p.x = -12;
+
+            ctx.save();
+            if (type === 'rain') {
+              ctx.strokeStyle = theme === 'midnight' ? 'rgba(199, 142, 92, 0.22)' : 'rgba(68, 94, 120, 0.22)';
+              ctx.lineWidth = p.r;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x - 1.5, p.y + 11);
+              ctx.stroke();
+            } else if (type === 'snow') {
+              ctx.fillStyle = theme === 'midnight' ? 'rgba(230, 224, 214, 0.35)' : 'rgba(120, 132, 148, 0.32)';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (type === 'petals') {
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.angle);
+              ctx.fillStyle = theme === 'midnight' ? 'rgba(224, 168, 178, 0.34)' : 'rgba(214, 142, 156, 0.38)';
+              ctx.beginPath();
+              ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(renderWeather);
+      }
+
+      rebuildParticles();
+      renderWeather();
+
+      const popover = document.getElementById('selection-popover');
+      const noteForm = document.getElementById('note-form');
+      const notePreview = document.getElementById('note-quote-preview');
+      const noteTextarea = document.getElementById('note-textarea');
+      const notesList = document.getElementById('notes-list');
+      const notesCount = document.getElementById('notes-count');
+      let pendingQuote = '';
+      let pendingPart = 'I';
+      let savedNotes = JSON.parse(localStorage.getItem('tywcts_notes') || '[]');
+
+      function renderNotes() {
+        notesCount.textContent = String(savedNotes.length);
+        if (savedNotes.length === 0) {
+          notesList.innerHTML = '<p style="font-size:0.86rem; color:var(--text-muted); font-style:italic;">No margin notes recorded yet.</p>';
+          return;
+        }
+        notesList.innerHTML = savedNotes.map((n, idx) => `
+          <div class="note-item">
+            <div class="note-item-quote">"${escapeHtml(n.quote)}"</div>
+            <div class="note-item-body">${escapeHtml(n.comment)}</div>
+            <div class="note-item-footer">
+              <span>Part ${escapeHtml(n.part)} &bull; ${escapeHtml(n.date)}</span>
+              <button class="delete-note-btn" data-del-note="${idx}">Remove</button>
+            </div>
+          </div>
+        `).join('');
+
+        notesList.querySelectorAll('[data-del-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.delNote);
+            savedNotes.splice(idx, 1);
+            localStorage.setItem('tywcts_notes', JSON.stringify(savedNotes));
+            renderNotes();
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      renderNotes();
+
+      document.getElementById('export-notes-btn').addEventListener('click', () => {
+        if (savedNotes.length === 0) return;
+        const lines = ['THE YEARS WE CHOSE TO STAY: MARGINALIA', ''];
+        savedNotes.forEach(n => {
+          lines.push(`[Part ${n.part} | ${n.date}]`);
+          lines.push(`"${n.quote}"`);
+          lines.push(`Note: ${n.comment}`);
+          lines.push('');
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'the-years-we-chose-to-stay-notes.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.addEventListener('mouseup', () => {
+        const sel = window.getSelection();
+        const text = sel ? sel.toString().trim() : '';
+        if (text.length > 6 && text.length < 420) {
+          const anchorNode = sel.anchorNode && sel.anchorNode.parentElement;
+          const chapterEl = anchorNode ? anchorNode.closest('.chapter') : null;
+          if (chapterEl) {
+            const rect = sel.getRangeAt(0).getBoundingClientRect();
+            pendingQuote = text;
+            pendingPart = chapterEl.dataset.part || 'I';
+            popover.style.left = (rect.left + rect.width / 2) + 'px';
+            popover.style.top = (rect.top - 8) + 'px';
+            popover.style.display = 'block';
+            return;
+          }
+        }
+        popover.style.display = 'none';
+      });
+
+      popover.addEventListener('click', () => {
+        popover.style.display = 'none';
+        notePreview.textContent = '"' + pendingQuote + '"';
+        noteTextarea.value = '';
+        noteForm.classList.add('active');
+        openDrawer('notes-drawer');
+        noteTextarea.focus();
+      });
+
+      document.getElementById('cancel-note-btn').addEventListener('click', () => {
+        noteForm.classList.remove('active');
+      });
+
+      document.getElementById('save-note-btn').addEventListener('click', () => {
+        const comment = noteTextarea.value.trim();
+        if (!comment || !pendingQuote) return;
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        savedNotes.unshift({ quote: pendingQuote, comment, part: pendingPart, date: dateStr });
+        localStorage.setItem('tywcts_notes', JSON.stringify(savedNotes));
+        noteForm.classList.remove('active');
+        renderNotes();
+      });
+
+      const playBtn = document.getElementById('audio-toggle-btn');
+      const sourceSelect = document.getElementById('sound-source-select');
+      const localInput = document.getElementById('local-audio-input');
+      const volumeSlider = document.getElementById('volume-slider');
+      const trackTitle = document.getElementById('track-title');
+      const trackSub = document.getElementById('track-sub');
+      const htmlAudio = document.getElementById('html-audio-player');
+
+      let audioCtx = null;
+      let masterGain = null;
+      let synthNode = null;
+      let isPlaying = false;
+      let localAudioUrl = null;
+
+      function startProceduralSoundscape(withVinyl) {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        stopProceduralSoundscape();
+
+        const bufferSize = audioCtx.sampleRate * 3;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.03 * white) / 1.03;
+          lastOut = data[i];
+          data[i] *= 1.8;
+          if (withVinyl && Math.random() < 0.00045) {
+            data[i] += (Math.random() * 2 - 1) * 0.45;
+          }
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = withVinyl ? 950 : 680;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = parseFloat(volumeSlider.value) * 0.35;
+
+        noise.connect(filter);
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        noise.start(0);
+        synthNode = noise;
+      }
+
+      function stopProceduralSoundscape() {
+        if (synthNode) {
+          try { synthNode.stop(); } catch (e) {}
+          synthNode.disconnect();
+          synthNode = null;
+        }
+      }
+
+      function syncAudioPlayback(shouldPlay) {
+        const mode = sourceSelect.value;
+        isPlaying = shouldPlay;
+        playBtn.innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
+
+        if (!isPlaying) {
+          stopProceduralSoundscape();
+          htmlAudio.pause();
+          return;
+        }
+
+        if (mode === 'rain-vinyl') {
+          htmlAudio.pause();
+          trackTitle.textContent = 'Seoul Rain & Vinyl Crackle';
+          trackSub.textContent = 'Ambient Reading Soundscape';
+          startProceduralSoundscape(true);
+        } else if (mode === 'deep-rain') {
+          htmlAudio.pause();
+          trackTitle.textContent = 'Soft Seoul Rain';
+          trackSub.textContent = 'Incheon & Seochon Rain';
+          startProceduralSoundscape(false);
+        } else if (mode === 'about-you') {
+          stopProceduralSoundscape();
+          if (localAudioUrl) {
+            htmlAudio.volume = parseFloat(volumeSlider.value);
+            htmlAudio.play().catch(() => {});
+          } else {
+            trackTitle.textContent = 'The 1975: About You';
+            trackSub.textContent = 'Select "+ Audio" to load MP3 or stream';
+            startProceduralSoundscape(true);
+          }
+        } else if (mode === 'local') {
+          stopProceduralSoundscape();
+          if (localAudioUrl) {
+            htmlAudio.volume = parseFloat(volumeSlider.value);
+            htmlAudio.play().catch(() => {});
+          } else {
+            trackTitle.textContent = 'No Local File Loaded';
+            trackSub.textContent = 'Click "+ Audio" to choose a track';
+            isPlaying = false;
+            playBtn.innerHTML = '&#9654;';
+          }
+        }
+      }
+
+      playBtn.addEventListener('click', () => {
+        syncAudioPlayback(!isPlaying);
+      });
+
+      sourceSelect.addEventListener('change', () => {
+        const mode = sourceSelect.value;
+        if (mode === 'rain-vinyl') {
+          trackTitle.textContent = 'Seoul Rain & Vinyl Crackle';
+          trackSub.textContent = 'Ambient Reading Soundscape';
+        } else if (mode === 'deep-rain') {
+          trackTitle.textContent = 'Soft Seoul Rain';
+          trackSub.textContent = 'Incheon & Seochon Rain';
+        } else if (mode === 'about-you') {
+          trackTitle.textContent = 'The 1975: About You';
+          trackSub.textContent = localAudioUrl ? 'Loaded Local Track' : 'Load MP3 via "+ Audio" or play ambient';
+        } else if (mode === 'local') {
+          trackTitle.textContent = localAudioUrl ? trackTitle.dataset.localName : 'Local Audio File';
+          trackSub.textContent = localAudioUrl ? 'Ready to play' : 'Click "+ Audio" to select a file';
+        }
+        if (isPlaying) {
+          syncAudioPlayback(true);
+        }
+      });
+
+      localInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
+        localAudioUrl = URL.createObjectURL(file);
+        htmlAudio.src = localAudioUrl;
+        const cleanName = file.name.replace(/\.[^/.]+$/, '');
+        trackTitle.textContent = cleanName;
+        trackTitle.dataset.localName = cleanName;
+        trackSub.textContent = 'Local Audio Loaded';
+        sourceSelect.value = 'local';
+        syncAudioPlayback(true);
+      });
+
+      volumeSlider.addEventListener('input', () => {
+        const v = parseFloat(volumeSlider.value);
+        htmlAudio.volume = v;
+        if (masterGain) {
+          masterGain.gain.value = v * 0.35;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
